@@ -1,0 +1,24 @@
+# macOS
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Per-deal working directories (should never be committed to the framework repo)
+_psa-inputs/
+_psa-state/
+_psa-output/
+
+# Logs
+*.log
+
+# Archives
+*.tar.gz
+*.zip

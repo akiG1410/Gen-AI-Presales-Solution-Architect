@@ -1,0 +1,1 @@
+See the full bidirectional gap analysis in the Claude.ai project knowledge files. Search for "psa-bidirectional-gap-analysis" in project knowledge, or reference the continuation prompt at /mnt/user-data/outputs/psa-integration-prd-continuation-prompt.md which contains the complete analysis inline.
