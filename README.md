@@ -54,7 +54,7 @@ psa/
 mkdir acme-genai-rfp && cd acme-genai-rfp
 
 # 2. Clone the monorepo
-git clone https://github.com/akiG1410/psa.git _psa
+git clone https://github.com/akiG1410/Gen-AI-Presales-Solution-Architect.git _psa
 
 # 3. Open in Claude Code
 claude
