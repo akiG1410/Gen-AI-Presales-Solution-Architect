@@ -9,7 +9,12 @@ export function getDealRoot(): string {
 }
 
 export function dealPath(...segments: string[]): string {
-  return path.join(getDealRoot(), ...segments);
+  const root = path.resolve(getDealRoot());
+  const resolved = path.resolve(root, ...segments);
+  if (resolved !== root && !resolved.startsWith(root + path.sep)) {
+    throw new Error("Path traversal blocked");
+  }
+  return resolved;
 }
 
 export async function readDealFile(relativePath: string): Promise<string | null> {

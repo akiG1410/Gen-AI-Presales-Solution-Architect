@@ -22,6 +22,13 @@ export async function GET() {
 export async function PUT(req: NextRequest) {
   const body = await req.json();
 
+  if (body.clientBudget !== null && body.clientBudget !== undefined) {
+    const v = Number(body.clientBudget);
+    if (!Number.isFinite(v) || v < 0) {
+      return NextResponse.json({ error: "clientBudget must be a non-negative number" }, { status: 400 });
+    }
+  }
+
   const content = await readDealFile(EST_FILE);
   if (!content) {
     return NextResponse.json({ error: "Estimation file not found" }, { status: 404 });

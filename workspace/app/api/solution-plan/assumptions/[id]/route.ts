@@ -10,10 +10,10 @@ export const dynamic = "force-dynamic";
 const SP_FILE = "_psa-output/07-solution-plan.md";
 
 const PREFIX_MAP: Record<string, "estimation" | "delivery" | "technical" | "general"> = {
-  AE: "estimation",
-  AD: "delivery",
-  AT: "technical",
-  AG: "general",
+  EA: "estimation",
+  DA: "delivery",
+  TA: "technical",
+  GA: "general",
 };
 
 function getCategory(id: string) {
@@ -31,7 +31,7 @@ export async function PUT(
   const category = getCategory(id);
   if (!category) {
     return NextResponse.json(
-      { error: "Invalid assumption ID prefix. Expected AE-, AD-, AT-, or AG-" },
+      { error: "Invalid assumption ID prefix. Expected EA-, DA-, TA-, or GA-" },
       { status: 400 }
     );
   }
@@ -89,7 +89,7 @@ export async function DELETE(
   const category = getCategory(id);
   if (!category) {
     return NextResponse.json(
-      { error: "Invalid assumption ID prefix. Expected AE-, AD-, AT-, or AG-" },
+      { error: "Invalid assumption ID prefix. Expected EA-, DA-, TA-, or GA-" },
       { status: 400 }
     );
   }

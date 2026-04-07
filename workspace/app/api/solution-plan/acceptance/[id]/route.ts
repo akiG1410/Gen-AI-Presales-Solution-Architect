@@ -11,11 +11,11 @@ const SP_FILE = "_psa-output/07-solution-plan.md";
 type AcceptanceArrayKey = "functional" | "performanceThresholds" | "nfrValidation" | "goNoGo" | "hypercareExit";
 
 function getArrayKey(id: string): { key: AcceptanceArrayKey; indexBased: boolean } | null {
-  if (id.startsWith("AC-")) return { key: "functional", indexBased: false };
+  if (id.startsWith("FA-")) return { key: "functional", indexBased: false };
   if (id.startsWith("GNG-")) return { key: "goNoGo", indexBased: false };
   if (id.startsWith("HE-")) return { key: "hypercareExit", indexBased: false };
-  if (id.startsWith("PT-")) return { key: "performanceThresholds", indexBased: true };
-  if (id.startsWith("NFR-")) return { key: "nfrValidation", indexBased: true };
+  if (id.startsWith("MP-")) return { key: "performanceThresholds", indexBased: true };
+  if (id.startsWith("NF-")) return { key: "nfrValidation", indexBased: true };
   return null;
 }
 
@@ -59,7 +59,7 @@ export async function PUT(
   const info = getArrayKey(id);
   if (!info) {
     return NextResponse.json(
-      { error: "Invalid acceptance ID prefix. Expected AC-, GNG-, HE-, PT-, or NFR-" },
+      { error: "Invalid acceptance ID prefix. Expected FA-, GNG-, HE-, MP-, or NF-" },
       { status: 400 }
     );
   }
@@ -117,7 +117,7 @@ export async function DELETE(
   const info = getArrayKey(id);
   if (!info) {
     return NextResponse.json(
-      { error: "Invalid acceptance ID prefix. Expected AC-, GNG-, HE-, PT-, or NFR-" },
+      { error: "Invalid acceptance ID prefix. Expected FA-, GNG-, HE-, MP-, or NF-" },
       { status: 400 }
     );
   }

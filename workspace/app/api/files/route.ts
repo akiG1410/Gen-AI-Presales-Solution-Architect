@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { listDealDirectory, getDealFileStat, formatFileSize, writeDealFile } from "@/lib/filesystem";
 import fs from "fs/promises";
+import path from "path";
 import { dealPath } from "@/lib/filesystem";
 
 export const dynamic = "force-dynamic";
@@ -39,12 +40,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
+    const safeName = path.basename(file.name);
     const buffer = Buffer.from(await file.arrayBuffer());
-    const filePath = dealPath("_psa-inputs", file.name);
-    await fs.mkdir(dealPath("_psa-inputs"), { recursive: true });
-    await fs.writeFile(filePath, buffer);
+    try {
+      const filePath = dealPath("_psa-inputs", safeName);
+      await fs.mkdir(dealPath("_psa-inputs"), { recursive: true });
+      await fs.writeFile(filePath, buffer);
+    } catch {
+      return NextResponse.json({ error: "Invalid filename" }, { status: 400 });
+    }
 
-    return NextResponse.json({ name: file.name }, { status: 201 });
+    return NextResponse.json({ name: safeName }, { status: 201 });
   }
 
   // Existing paste-to-md flow
@@ -61,11 +67,16 @@ export async function POST(request: Request) {
   }
 
   // Generate a timestamped filename if not provided
-  const name = filename?.trim()
+  const rawName = filename?.trim()
     ? filename.trim().endsWith(".md") ? filename.trim() : `${filename.trim()}.md`
     : `paste-${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}.md`;
+  const name = path.basename(rawName);
 
-  await writeDealFile(`_psa-inputs/${name}`, content);
+  try {
+    await writeDealFile(`_psa-inputs/${name}`, content);
+  } catch {
+    return NextResponse.json({ error: "Invalid filename" }, { status: 400 });
+  }
 
   return NextResponse.json({ name }, { status: 201 });
 }

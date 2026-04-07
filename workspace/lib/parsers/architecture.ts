@@ -13,8 +13,9 @@ function splitRow(line: string): string[] {
   return line
     .replace(/^\|/, "")
     .replace(/\|$/, "")
+    .replace(/\\\|/g, "%%PIPE%%")
     .split("|")
-    .map((c) => c.trim());
+    .map((c) => c.trim().replace(/%%PIPE%%/g, "|"));
 }
 
 function isSeparatorRow(cells: string[]): boolean {
@@ -255,7 +256,7 @@ function parseLayerSection(
   startIdx: number,
   layerNum: number
 ): { section: ArchitectureLayerSection; endIdx: number } {
-  const layerName = LAYER_NAMES[layerNum] ?? "Infrastructure";
+  const layerName = LAYER_NAMES[layerNum] ?? ("Infrastructure" as ArchitectureLayerName);
   let i = startIdx;
 
   // Skip the layer heading line itself
@@ -369,7 +370,7 @@ function parseTechSummaryTable(
 
     if (hasIdCol) {
       if (cells.length >= 5 && /^TECH-\d+$/.test(cells[0])) {
-        const layerName = LAYER_NAME_LOOKUP[cells[1]] ?? "Infrastructure";
+        const layerName = LAYER_NAME_LOOKUP[cells[1]] ?? (cells[1] as ArchitectureLayerName);
         summary.push({
           id: cells[0],
           component: cells[2],
@@ -383,7 +384,7 @@ function parseTechSummaryTable(
     } else {
       if (cells.length >= 3 && cells[0].length > 0) {
         summaryIdCounter++;
-        const layerName = LAYER_NAME_LOOKUP[cells[0]] ?? "Infrastructure";
+        const layerName = LAYER_NAME_LOOKUP[cells[0]] ?? (cells[0] as ArchitectureLayerName);
         summary.push({
           id: `TECH-${String(summaryIdCounter).padStart(3, "0")}`,
           component: cells[1],
@@ -459,7 +460,7 @@ export function parseArchitecture(content: string): ArchitectureData {
   let scanIdx = afterSummary;
 
   // Find all layer headings
-  const layerRegex = /^## Layer (\d) — (.+)$/;
+  const layerRegex = /^## Layer (\d)\s*[—–\-]\s*(.+)$/;
 
   for (let i = scanIdx; i < lines.length; i++) {
     const match = lines[i].trim().match(layerRegex);

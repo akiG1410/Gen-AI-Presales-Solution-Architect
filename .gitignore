@@ -5,4 +5,8 @@ node_modules/
 *.log
 .DS_Store
 test-results/
-test-deals/
+# Test deals — allow fixture structure, ignore runtime artifacts
+test-deals/**/node_modules/
+test-deals/**/.next/
+test-deals/**/_psa-inputs/*.pdf
+test-deals/**/_psa-inputs/*.docx

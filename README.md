@@ -441,9 +441,28 @@ The filesystem is the database. No external services required.
 
 ---
 
+## Known Limitations (V1)
+
+- **Phase 0 (Qualification)** — Agent produces output but no workspace parser/tabs exist yet. Qualification data is not displayed in the workspace.
+- **Single-user only** — The workspace is designed for one SA working on one deal at a time. No concurrent editing or multi-user support.
+- **Rate cards and commercials** — The workspace has placeholder UI for rate cards, but the agent does not produce rate card data. Cost calculations require manual rate card upload. Full commercials support is planned for V2.
+- **No cloud deployment** — The workspace runs locally via `npm run dev`. There is no hosted/cloud deployment option.
+- **Filesystem-dependent** — All data lives in local markdown files. There is no database, no sync, and no backup beyond git.
+
+## Contributing
+
+This project is in active development. Contributions are welcome after V1 stabilization.
+
+To extend the system:
+- **Add a new agent**: Create a directory under `agents/agents/` with `SKILL.md`, `knowledge.md`, and `templates/`. Register in `ORCHESTRATOR.md` and create a `psa-*` skill file.
+- **Add a workspace parser**: Create `workspace/lib/parsers/<name>.ts` with a matching serializer in `workspace/lib/serializers/`. Add the TypeScript interface to `workspace/lib/data.ts`.
+- **Add a workspace tab**: Create a component under `workspace/components/screens/` and wire it into the phase routing.
+
+All workspace changes must pass `tsc --noEmit` before commit.
+
 ## License
 
-[MIT](agents/LICENSE) — use it, fork it, customize it, sell with it.
+[MIT](LICENSE) — use it, fork it, customize it, sell with it.
 
 ---
 

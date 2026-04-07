@@ -26,6 +26,13 @@ function parseTableFormat(content: string): Requirement[] {
   const lines = content.split("\n");
   let currentCategory: Category = "Functional";
   let columnMap: Map<string, number> | null = null;
+  let maxReqNum = 0;
+
+  // Pre-scan for max existing REQ-N to avoid ID collisions
+  for (const l of lines) {
+    const m = l.match(/\|\s*REQ-(\d+)\s*\|/);
+    if (m) maxReqNum = Math.max(maxReqNum, parseInt(m[1], 10));
+  }
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -47,17 +54,30 @@ function parseTableFormat(content: string): Requirement[] {
     // Skip separator rows (all dashes/colons)
     if (cells.every((c) => /^[-:]+$/.test(c))) continue;
 
-    // Detect header row — first non-separator pipe row where cells[0] is not REQ-
-    if (!columnMap && !cells[0].match(/^REQ-\d+$/)) {
-      columnMap = new Map<string, number>();
-      cells.forEach((cell, idx) => {
-        columnMap!.set(cell.toLowerCase().trim(), idx);
-      });
-      continue;
-    }
+    const reqIdMatch = cells[0].match(/^REQ-(\d+)$/);
 
-    // Data rows must have REQ- ID
-    if (!cells[0].match(/^REQ-\d+$/)) continue;
+    // Detect header row — non-REQ first cell with header-like content
+    if (!reqIdMatch) {
+      const looksLikeHeader = cells.some((c) =>
+        /^(id|requirement|priority|compliance|risk|source|mapping)/i.test(c.trim())
+      );
+      if (looksLikeHeader || !columnMap) {
+        columnMap = new Map<string, number>();
+        cells.forEach((cell, idx) => {
+          columnMap!.set(cell.toLowerCase().trim(), idx);
+        });
+        continue;
+      }
+      // Data row without REQ-* ID — generate fallback
+      if (columnMap) {
+        maxReqNum++;
+        cells[0] = `REQ-${String(maxReqNum).padStart(3, "0")}`;
+      } else {
+        continue;
+      }
+    } else {
+      maxReqNum = Math.max(maxReqNum, parseInt(reqIdMatch[1], 10));
+    }
 
     // Peek ahead for SA-modified comment marker
     const nextLine = i + 1 < lines.length ? lines[i + 1] : "";

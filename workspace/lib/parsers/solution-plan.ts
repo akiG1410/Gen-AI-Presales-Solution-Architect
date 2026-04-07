@@ -40,8 +40,9 @@ function splitRow(line: string): string[] {
   return line
     .replace(/^\|/, "")
     .replace(/\|$/, "")
+    .replace(/\\\|/g, "%%PIPE%%")
     .split("|")
-    .map((c) => c.trim());
+    .map((c) => c.trim().replace(/%%PIPE%%/g, "|"));
 }
 
 function isSeparatorRow(cells: string[]): boolean {
@@ -129,7 +130,7 @@ function splitOnSections(lines: string[]): Map<string, string[]> {
 
   for (const line of lines) {
     const trimmed = line.trim();
-    if (trimmed.match(/^## Section \d+ —/) || trimmed.match(/^## EU AI Act/)) {
+    if (trimmed.match(/^## Section \d+\s*[—–\-]\s*/) || trimmed.match(/^## EU AI Act/)) {
       sections.set(currentKey, currentLines);
       currentKey = trimmed.replace(/^## /, "");
       currentLines = [];
@@ -301,7 +302,7 @@ function parseScopeStatement(lines: string[]): ScopeStatement {
     for (const row of rows) {
       if (row.length < 3 + o) continue;
       inScope.push({
-        id: hasId ? row[0] : `SCOPE-IN-${String(inScope.length + 1).padStart(2, "0")}`,
+        id: hasId ? row[0] : `IS-${String(inScope.length + 1).padStart(2, "0")}`,
         item: row[0 + o] || "",
         category: row[1 + o] || "General",
         details: row[2 + o] || "",
@@ -316,7 +317,7 @@ function parseScopeStatement(lines: string[]): ScopeStatement {
         if (m) {
           counter++;
           inScope.push({
-            id: `SCOPE-IN-${String(counter).padStart(2, "0")}`,
+            id: `IS-${String(counter).padStart(2, "0")}`,
             item: m[1], category: "General", details: "",
             modifiedBy: "Agent",
           });
@@ -335,7 +336,7 @@ function parseScopeStatement(lines: string[]): ScopeStatement {
     for (const row of rows) {
       if (row.length < 2 + o) continue;
       outOfScope.push({
-        id: hasId ? row[0] : `SCOPE-OUT-${String(outOfScope.length + 1).padStart(2, "0")}`,
+        id: hasId ? row[0] : `OS-${String(outOfScope.length + 1).padStart(2, "0")}`,
         exclusion: row[0 + o] || "",
         rationale: row[1 + o] || "",
         modifiedBy: normalizeModifiedBy(row[2 + o] ?? "Agent"),
@@ -348,7 +349,7 @@ function parseScopeStatement(lines: string[]): ScopeStatement {
         if (m) {
           counter++;
           outOfScope.push({
-            id: `SCOPE-OUT-${String(counter).padStart(2, "0")}`,
+            id: `OS-${String(counter).padStart(2, "0")}`,
             exclusion: m[1], rationale: "",
             modifiedBy: "Agent",
           });
@@ -367,7 +368,7 @@ function parseScopeStatement(lines: string[]): ScopeStatement {
     for (const row of rows) {
       if (row.length < 3 + o) continue;
       tbc.push({
-        id: hasId ? row[0] : `SCOPE-TBC-${String(tbc.length + 1).padStart(2, "0")}`,
+        id: hasId ? row[0] : `TBC-${String(tbc.length + 1).padStart(2, "0")}`,
         item: row[0 + o] || "",
         dependency: row[1 + o] || "",
         targetResolution: row[2 + o] || "",
@@ -381,7 +382,7 @@ function parseScopeStatement(lines: string[]): ScopeStatement {
         if (m) {
           counter++;
           tbc.push({
-            id: `SCOPE-TBC-${String(counter).padStart(2, "0")}`,
+            id: `TBC-${String(counter).padStart(2, "0")}`,
             item: m[1], dependency: "", targetResolution: "",
             modifiedBy: "Agent",
           });
@@ -484,7 +485,7 @@ function parseAssumptions(lines: string[]): SPAssumptions {
   const modifiedBy = extractModifiedByComment(lines);
   const subs = splitSubsections(lines);
 
-  function parseAssumptionTable(subLines: string[]): SPAssumption[] {
+  function parseAssumptionTable(subLines: string[], prefix: string): SPAssumption[] {
     const assumptions: SPAssumption[] = [];
     const { header, rows } = parseTableRowsWithHeader(subLines);
     const hasId = header[0]?.toLowerCase() === "id";
@@ -492,7 +493,7 @@ function parseAssumptions(lines: string[]): SPAssumptions {
     for (const row of rows) {
       if (row.length < 2 + o) continue;
       assumptions.push({
-        id: hasId ? row[0] : `ASM-${String(assumptions.length + 1).padStart(3, "0")}`,
+        id: hasId ? row[0] : `${prefix}${String(assumptions.length + 1).padStart(3, "0")}`,
         assumption: row[0 + o] || "",
         confidence: (row[1 + o] || "Medium") as AssumptionConfidence,
         modifiedBy: normalizeModifiedBy(row[2 + o] ?? "Agent"),
@@ -506,7 +507,7 @@ function parseAssumptions(lines: string[]): SPAssumptions {
         if (m) {
           counter++;
           assumptions.push({
-            id: `ASM-${String(counter).padStart(3, "0")}`,
+            id: `${prefix}${String(counter).padStart(3, "0")}`,
             assumption: m[1],
             confidence: "Medium" as AssumptionConfidence,
             modifiedBy: "Agent",
@@ -518,10 +519,10 @@ function parseAssumptions(lines: string[]): SPAssumptions {
   }
 
   return {
-    estimation: parseAssumptionTable(subs.get("Estimation Assumptions") || []),
-    delivery: parseAssumptionTable(subs.get("Delivery Assumptions") || []),
-    technical: parseAssumptionTable(subs.get("Technical Assumptions") || []),
-    general: parseAssumptionTable(subs.get("General Assumptions") || []),
+    estimation: parseAssumptionTable(subs.get("Estimation Assumptions") || [], "EA-"),
+    delivery: parseAssumptionTable(subs.get("Delivery Assumptions") || [], "DA-"),
+    technical: parseAssumptionTable(subs.get("Technical Assumptions") || [], "TA-"),
+    general: parseAssumptionTable(subs.get("General Assumptions") || [], "GA-"),
     modifiedBy,
   };
 }
@@ -591,6 +592,7 @@ function parseRACIMatrix(lines: string[]): RACIActivity[] {
     // Get role names from table header
     let roleNames: string[] = [];
     let headerFound = false;
+    let hasModifiedByCol = true;
 
     for (const line of subLines) {
       const trimmed = line.trim();
@@ -601,8 +603,10 @@ function parseRACIMatrix(lines: string[]): RACIActivity[] {
         continue;
       }
       if (!headerFound) {
-        // This is the header row — extract role names (skip Activity and Modified By)
-        roleNames = cells.slice(1, cells.length - 1);
+        // This is the header row — extract role names (skip Activity; skip Modified By only if present)
+        const lastHeader = cells[cells.length - 1]?.toLowerCase() || "";
+        hasModifiedByCol = lastHeader.includes("modified");
+        roleNames = hasModifiedByCol ? cells.slice(1, cells.length - 1) : cells.slice(1);
         continue;
       }
       // Data row
@@ -613,7 +617,7 @@ function parseRACIMatrix(lines: string[]): RACIActivity[] {
         const val = (cells[i + 1] || "").trim();
         assignments[roleNames[i]] = (val === "R" || val === "A" || val === "C" || val === "I") ? val : "";
       }
-      const modBy = normalizeModifiedBy(cells[cells.length - 1] || "Agent");
+      const modBy = hasModifiedByCol ? normalizeModifiedBy(cells[cells.length - 1] || "Agent") : "Agent" as ModifiedBy;
       activities.push({ phase, activity, assignments, modifiedBy: modBy });
     }
   }
@@ -784,7 +788,7 @@ function parseAcceptanceCriteria(lines: string[]): AcceptanceCriteria {
       if (row.length < 2 + ho) continue;
       hcCounter++;
       hypercareExit.push({
-        id: hcHasId ? row[0] : `HC-${String(hcCounter).padStart(2, "0")}`,
+        id: hcHasId ? row[0] : `HE-${String(hcCounter).padStart(2, "0")}`,
         criterion: row[0 + ho],
         modifiedBy: normalizeModifiedBy(row[1 + ho] ?? "Agent"),
       });
@@ -796,7 +800,7 @@ function parseAcceptanceCriteria(lines: string[]): AcceptanceCriteria {
         if (m) {
           hcCounter++;
           hypercareExit.push({
-            id: `HC-${String(hcCounter).padStart(2, "0")}`,
+            id: `HE-${String(hcCounter).padStart(2, "0")}`,
             criterion: m[1],
             modifiedBy: "Agent",
           });

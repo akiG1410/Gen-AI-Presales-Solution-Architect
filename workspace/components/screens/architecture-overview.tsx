@@ -56,8 +56,8 @@ function MermaidBlock({ diagram }: { diagram: MermaidDiagram }) {
           (window as any).mermaid.initialize({
             startOnLoad: false,
             theme: "neutral",
-            securityLevel: "loose",
-            flowchart: { useMaxWidth: true, htmlLabels: true },
+            securityLevel: "strict",
+            flowchart: { useMaxWidth: true, htmlLabels: false },
           });
         }
         // eslint-disable-next-line @typescript-eslint/no-explicit-any

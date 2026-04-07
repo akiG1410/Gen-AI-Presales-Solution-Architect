@@ -2,13 +2,17 @@ import type { WinTheme } from "@/lib/data";
 
 /**
  * Updates a single win theme in the markdown content.
- * Matches by original title text (not index) for stability after deletions.
+ * Matches by ID (WT-NNN → Theme N) with title as fallback.
  */
 export function updateWinThemeInMarkdown(
   content: string,
   originalTitle: string,
-  updated: WinTheme
+  updated: WinTheme,
+  originalId?: string
 ): string {
+  // Extract theme number from ID (e.g., "WT-002" → 2)
+  const idNum = originalId ? parseInt(originalId.replace(/^WT-0*/, ""), 10) : NaN;
+
   const lines = content.split("\n");
   const result: string[] = [];
   let i = 0;
@@ -17,14 +21,23 @@ export function updateWinThemeInMarkdown(
     const line = lines[i];
     const headerMatch = line.match(/^###\s+Theme\s+(\d+):\s*(.+)$/);
 
-    if (!headerMatch || headerMatch[2].trim() !== originalTitle) {
+    if (!headerMatch) {
+      result.push(line);
+      i++;
+      continue;
+    }
+
+    const themeNum = parseInt(headerMatch[1], 10);
+    const matchesById = !isNaN(idNum) && themeNum === idNum;
+    const matchesByTitle = headerMatch[2].trim() === originalTitle;
+
+    if (!matchesById && !matchesByTitle) {
       result.push(line);
       i++;
       continue;
     }
 
     // Found matching theme — replace header and R/D/S lines
-    const themeNum = headerMatch[1];
     result.push(`### Theme ${themeNum}: ${updated.title}`);
     i++;
 

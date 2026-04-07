@@ -21,8 +21,9 @@ function splitRow(line: string): string[] {
   return line
     .replace(/^\|/, "")
     .replace(/\|$/, "")
+    .replace(/\\\|/g, "%%PIPE%%")
     .split("|")
-    .map((c) => c.trim());
+    .map((c) => c.trim().replace(/%%PIPE%%/g, "|"));
 }
 
 function isSeparatorRow(cells: string[]): boolean {

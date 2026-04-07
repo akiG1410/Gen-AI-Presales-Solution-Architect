@@ -5,24 +5,35 @@ import { dealPath } from "@/lib/filesystem";
 
 export const dynamic = "force-dynamic";
 
+function safeName(raw: string): string {
+  return path.basename(raw);
+}
+
 export async function GET(
   _req: NextRequest,
   { params }: { params: { filename: string } }
 ) {
   const { filename } = await Promise.resolve(params);
-  const filePath = dealPath("_psa-inputs", filename);
+  const safe = safeName(filename);
+
+  let filePath: string;
+  try {
+    filePath = dealPath("_psa-inputs", safe);
+  } catch {
+    return NextResponse.json({ error: "Invalid filename" }, { status: 400 });
+  }
 
   try {
     const buffer = await fs.readFile(filePath);
     return new NextResponse(buffer, {
       headers: {
-        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Content-Disposition": `attachment; filename="${safe}"`,
         "Content-Type": "application/octet-stream",
       },
     });
   } catch {
     return NextResponse.json(
-      { error: `File ${filename} not found` },
+      { error: `File ${safe} not found` },
       { status: 404 }
     );
   }
@@ -39,15 +50,21 @@ export async function PUT(
     return NextResponse.json({ error: "newName is required" }, { status: 400 });
   }
 
-  const oldPath = dealPath("_psa-inputs", filename);
-  const newPath = dealPath("_psa-inputs", newName.trim());
+  let oldPath: string;
+  let newPath: string;
+  try {
+    oldPath = dealPath("_psa-inputs", safeName(filename));
+    newPath = dealPath("_psa-inputs", safeName(newName.trim()));
+  } catch {
+    return NextResponse.json({ error: "Invalid filename" }, { status: 400 });
+  }
 
   try {
     await fs.rename(oldPath, newPath);
-    return NextResponse.json({ ok: true, newName: newName.trim() });
+    return NextResponse.json({ ok: true, newName: safeName(newName.trim()) });
   } catch {
     return NextResponse.json(
-      { error: `Failed to rename ${filename}` },
+      { error: `Failed to rename ${safeName(filename)}` },
       { status: 500 }
     );
   }
@@ -58,14 +75,21 @@ export async function DELETE(
   { params }: { params: { filename: string } }
 ) {
   const { filename } = await Promise.resolve(params);
-  const filePath = dealPath("_psa-inputs", filename);
+  const safe = safeName(filename);
+
+  let filePath: string;
+  try {
+    filePath = dealPath("_psa-inputs", safe);
+  } catch {
+    return NextResponse.json({ error: "Invalid filename" }, { status: 400 });
+  }
 
   try {
     await fs.unlink(filePath);
-    return NextResponse.json({ ok: true, deleted: filename });
+    return NextResponse.json({ ok: true, deleted: safe });
   } catch {
     return NextResponse.json(
-      { error: `Failed to delete ${filename}` },
+      { error: `Failed to delete ${safe}` },
       { status: 500 }
     );
   }

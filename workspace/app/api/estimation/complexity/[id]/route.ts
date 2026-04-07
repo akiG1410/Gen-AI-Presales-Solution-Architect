@@ -31,6 +31,14 @@ export async function PUT(
   const { id } = await Promise.resolve(params);
   const body = await req.json();
 
+  if (body.score !== undefined) {
+    const s = Number(body.score);
+    if (!Number.isFinite(s) || s < 1 || s > 4) {
+      return NextResponse.json({ error: "score must be 1-4" }, { status: 400 });
+    }
+    body.score = s;
+  }
+
   const content = await readDealFile(EST_FILE);
   if (!content) {
     return NextResponse.json({ error: "Estimation file not found" }, { status: 404 });

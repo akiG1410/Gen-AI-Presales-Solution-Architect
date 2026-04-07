@@ -9,10 +9,10 @@ export const dynamic = "force-dynamic";
 const SP_FILE = "_psa-output/07-solution-plan.md";
 
 const CATEGORY_PREFIX: Record<string, string> = {
-  estimation: "AE",
-  delivery: "AD",
-  technical: "AT",
-  general: "AG",
+  estimation: "EA",
+  delivery: "DA",
+  technical: "TA",
+  general: "GA",
 };
 
 function nextId(prefix: string, items: { id: string }[]): string {

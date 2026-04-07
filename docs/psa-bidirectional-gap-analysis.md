@@ -1,1 +1,3 @@
-See the full bidirectional gap analysis in the Claude.ai project knowledge files. Search for "psa-bidirectional-gap-analysis" in project knowledge, or reference the continuation prompt at /mnt/user-data/outputs/psa-integration-prd-continuation-prompt.md which contains the complete analysis inline.
+# PSA Bidirectional Gap Analysis
+
+> This document was generated during the integration planning phase. For the complete gap resolution plan and current status, see [PSA-System-Integration-PRD.md](./PSA-System-Integration-PRD.md).

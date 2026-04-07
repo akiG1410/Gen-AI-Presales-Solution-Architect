@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { readDealFile, writeDealFile } from "@/lib/filesystem";
 import { parseEstimation } from "@/lib/parsers/estimation";
 import { serializeEstimation } from "@/lib/serializers/estimation";
+import { appendAuditEntries } from "@/lib/audit";
 import type { PricingModelEntry } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -122,6 +123,13 @@ export async function POST() {
 
   const newContent = serializeEstimation(data);
   await writeDealFile(EST_FILE, newContent);
+  await appendAuditEntries(5, [{
+    id: "pricing-recalculate",
+    field: "_recalculated",
+    agentValue: String(data.pricingModels.length) + " models",
+    saValue: String(models.length) + " models recalculated",
+    timestamp: new Date().toISOString(),
+  }]);
 
   return NextResponse.json({
     ok: true,

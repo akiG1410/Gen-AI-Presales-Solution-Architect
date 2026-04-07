@@ -108,8 +108,13 @@ export async function DELETE(
     ? (original as unknown as Record<string, string>).exclusion
     : (original as unknown as Record<string, string>).item;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (data.scopeStatement as any)[arrayKey] = arr.filter((item) => item.id !== id);
+  if (arrayKey === "inScope") {
+    data.scopeStatement.inScope = data.scopeStatement.inScope.filter((item) => item.id !== id);
+  } else if (arrayKey === "outOfScope") {
+    data.scopeStatement.outOfScope = data.scopeStatement.outOfScope.filter((item) => item.id !== id);
+  } else {
+    data.scopeStatement.tbc = data.scopeStatement.tbc.filter((item) => item.id !== id);
+  }
 
   data.scopeStatement.modifiedBy = "SA";
   const secIdx = data.sections.findIndex((s) => s.number === 2);

@@ -15,6 +15,14 @@ export async function PUT(
   const { id } = await Promise.resolve(params);
   const body = await req.json();
 
+  if (body.onshorePercent !== undefined) {
+    const v = Number(body.onshorePercent);
+    if (!Number.isFinite(v) || v < 0 || v > 100) {
+      return NextResponse.json({ error: "onshorePercent must be 0-100" }, { status: 400 });
+    }
+    body.onshorePercent = v;
+  }
+
   const content = await readDealFile(STAFFING_FILE);
   if (!content) {
     return NextResponse.json({ error: "Staffing file not found" }, { status: 404 });

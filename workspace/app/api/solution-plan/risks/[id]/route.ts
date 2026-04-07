@@ -15,6 +15,15 @@ export async function PUT(
   const { id } = await Promise.resolve(params);
   const body = await req.json();
 
+  for (const field of ["probability", "impact"] as const) {
+    if (body[field] !== undefined) {
+      const v = Number(body[field]);
+      if (!Number.isFinite(v) || v < 1 || v > 5) {
+        return NextResponse.json({ error: `${field} must be 1-5` }, { status: 400 });
+      }
+    }
+  }
+
   const content = await readDealFile(SP_FILE);
   if (!content) {
     return NextResponse.json({ error: "Solution plan file not found" }, { status: 404 });

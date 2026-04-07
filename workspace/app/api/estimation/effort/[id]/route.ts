@@ -15,6 +15,14 @@ export async function PUT(
   const { id } = await Promise.resolve(params);
   const body = await req.json();
 
+  if (body.saOverridePD !== undefined && body.saOverridePD !== null) {
+    const v = Number(body.saOverridePD);
+    if (!Number.isFinite(v) || v < 0) {
+      return NextResponse.json({ error: "saOverridePD must be a non-negative number" }, { status: 400 });
+    }
+    body.saOverridePD = v;
+  }
+
   const content = await readDealFile(EST_FILE);
   if (!content) {
     return NextResponse.json({ error: "Estimation file not found" }, { status: 404 });

@@ -44,7 +44,7 @@ interface SectionAcceptanceProps {
 
 interface EditState {
   type: ACType;
-  id: string; // actual id or synthetic PT-N / NFR-N
+  id: string; // actual id or synthetic MP-N / NF-N
   isNew: boolean;
 }
 
@@ -188,8 +188,8 @@ export function SectionAcceptance({ acceptance, onRefetch, onPendingChange }: Se
                 <td className="p-2 text-xs">{p.target}</td>
                 <td className="p-2">
                   <RowActions
-                    onEdit={() => openEditItem("performanceThreshold", `PT-${i}`, { metric: p.metric, target: p.target })}
-                    onDelete={() => setDeleting({ id: `PT-${i}`, label: p.metric })}
+                    onEdit={() => openEditItem("performanceThreshold", `MP-${i}`, { metric: p.metric, target: p.target })}
+                    onDelete={() => setDeleting({ id: `MP-${i}`, label: p.metric })}
                   />
                 </td>
               </tr>
@@ -219,8 +219,8 @@ export function SectionAcceptance({ acceptance, onRefetch, onPendingChange }: Se
                 <td className="p-2 text-xs">{n.target}</td>
                 <td className="p-2">
                   <RowActions
-                    onEdit={() => openEditItem("nfrValidation", `NFR-${i}`, { metric: n.metric, target: n.target })}
-                    onDelete={() => setDeleting({ id: `NFR-${i}`, label: n.metric })}
+                    onEdit={() => openEditItem("nfrValidation", `NF-${i}`, { metric: n.metric, target: n.target })}
+                    onDelete={() => setDeleting({ id: `NF-${i}`, label: n.metric })}
                   />
                 </td>
               </tr>

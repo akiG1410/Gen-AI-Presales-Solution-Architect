@@ -37,7 +37,8 @@ export async function PUT(
   const newContent = updateWinThemeInMarkdown(
     content,
     original.title,
-    updated
+    updated,
+    original.id
   );
   await writeDealFile("_psa-output/02-requirements.md", newContent);
 

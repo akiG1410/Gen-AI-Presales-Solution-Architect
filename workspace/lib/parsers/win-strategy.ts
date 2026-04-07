@@ -30,8 +30,9 @@ function splitRow(line: string): string[] {
   return line
     .replace(/^\|/, "")
     .replace(/\|$/, "")
+    .replace(/\\\|/g, "%%PIPE%%")
     .split("|")
-    .map((c) => c.trim());
+    .map((c) => c.trim().replace(/%%PIPE%%/g, "|"));
 }
 
 function isSeparatorRow(cells: string[]): boolean {
@@ -128,10 +129,10 @@ function escapeRegex(s: string): string {
 // ---------------------------------------------------------------------------
 
 const QUADRANT_HEADINGS: Record<SWOTQuadrant, RegExp> = {
-  strengths: /^### 2\.1 Strengths\s*$/m,
-  weaknesses: /^### 2\.2 Weaknesses\s*$/m,
-  opportunities: /^### 2\.3 Opportunities\s*$/m,
-  threats: /^### 2\.4 Threats\s*$/m,
+  strengths: /^###\s+(?:\d+\.\d+\s+)?Strengths\s*$/im,
+  weaknesses: /^###\s+(?:\d+\.\d+\s+)?Weaknesses\s*$/im,
+  opportunities: /^###\s+(?:\d+\.\d+\s+)?Opportunities\s*$/im,
+  threats: /^###\s+(?:\d+\.\d+\s+)?Threats\s*$/im,
 };
 
 const QUADRANT_PREFIX: Record<SWOTQuadrant, string> = {

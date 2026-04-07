@@ -41,6 +41,8 @@ function isBlockFormat(content: string): boolean {
 function updateTableFormat(content: string, req: Requirement): string {
   const lines = content.split("\n");
   const result: string[] = [];
+  let headerCells: string[] | null = null;
+
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (!line.startsWith("|")) {
@@ -51,13 +53,28 @@ function updateTableFormat(content: string, req: Requirement): string {
       .split("|")
       .map((c) => c.trim())
       .filter((c) => c.length > 0);
+
+    // Skip separator rows
+    if (cells.every((c) => /^[-:]+$/.test(c))) {
+      result.push(line);
+      continue;
+    }
+
+    // Detect/update header row (non-REQ first cell)
+    if (!cells[0].match(/^REQ-\d+/)) {
+      headerCells = cells;
+      result.push(line);
+      continue;
+    }
+
     if (cells[0] !== req.id) {
       result.push(line);
       continue;
     }
 
-    // Rebuild row preserving original column widths loosely
-    result.push(`| ${req.id} | ${req.title} | ${req.priority} | ${req.compliance} | ${riskToAgent(req.risk)} |`);
+    // Rebuild row matching header columns
+    const values = resolveRowValues(headerCells, cells, req);
+    result.push("| " + values.join(" | ") + " |");
     // Add SA-modified comment marker
     const today = new Date().toISOString().slice(0, 10);
     // Skip existing SA-modified comment if present
@@ -67,6 +84,41 @@ function updateTableFormat(content: string, req: Requirement): string {
     result.push(`<!-- SA-modified: ${today} -->`);
   }
   return result.join("\n");
+}
+
+/** Map header column names to requirement field values */
+function resolveRowValues(
+  headerCells: string[] | null,
+  originalCells: string[],
+  req: Requirement
+): string[] {
+  if (!headerCells) {
+    return [
+      req.id, req.title, req.priority, req.compliance, riskToAgent(req.risk),
+      req.mapping || "", req.source || "", req.modifiedBy,
+      req.evalWeight || "", req.responseOwner || "",
+      req.competitiveAngle || "", req.dependencies || "", req.notes || "",
+    ];
+  }
+
+  return headerCells.map((header, idx) => {
+    const h = header.toLowerCase().trim();
+    if (h === "id") return req.id;
+    if (h === "requirement text" || h === "title") return req.title;
+    if (h === "priority") return req.priority;
+    if (h === "compliance status" || h === "compliance") return req.compliance;
+    if (h === "risk flag" || h === "risk") return riskToAgent(req.risk);
+    if (h === "solution mapping" || h === "mapping") return req.mapping || "";
+    if (h === "source") return req.source || "";
+    if (h === "modified by") return req.modifiedBy;
+    if (h === "evaluation weight" || h === "eval weight") return req.evalWeight || "";
+    if (h === "response owner") return req.responseOwner || "";
+    if (h === "competitive angle") return req.competitiveAngle || "";
+    if (h === "dependencies") return req.dependencies || "";
+    if (h === "notes") return req.notes || "";
+    // Unknown column — preserve original value
+    return idx < originalCells.length ? originalCells[idx] : "";
+  });
 }
 
 function removeTableFormat(content: string, id: string): string {

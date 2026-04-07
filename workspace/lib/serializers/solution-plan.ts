@@ -47,6 +47,14 @@ function serializeExecutiveSummary(data: SolutionPlanData): string {
   lines.push(`- **Total effort**: ${es.keyMetrics.totalEffort}`);
   lines.push(`- **Indicative cost range**: ${es.keyMetrics.costRange}`);
   lines.push(`- **Team size**: ${es.keyMetrics.teamSize}`);
+  if (es.keySuccessFactors) {
+    lines.push("");
+    lines.push(`**Key Success Factors**: ${es.keySuccessFactors}`);
+  }
+  if (es.criticalDependencies) {
+    lines.push("");
+    lines.push(`**Critical Dependencies**: ${es.criticalDependencies}`);
+  }
   return lines.join("\n");
 }
 

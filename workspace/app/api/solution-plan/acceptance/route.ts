@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
   let newItem: FunctionalAcceptance | PerformanceThreshold | NFRValidation | GoNoGoCriterion | HypercareCriterion;
 
   if (acType === "functional") {
-    const id = nextId("AC", data.acceptanceCriteria.functional);
+    const id = nextId("FA", data.acceptanceCriteria.functional);
     newItem = {
       id,
       useCase: body.useCase,

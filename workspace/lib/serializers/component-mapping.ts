@@ -27,17 +27,19 @@ export function updateComponentMappingInMarkdown(
       .map((c) => c.trim())
       .filter((c) => c.length > 0);
 
-    // Match by req cluster (first column) — unique per mapping row
-    if (cells.length < 8 || cells[0] !== updated.reqCluster) {
+    // Match by ID (first column) or req cluster (second column) — unique per mapping row
+    const matchById = cells.length >= 10 && cells[0] === (updated.id || "");
+    const matchByReqCluster = cells.length >= 8 && cells[0] === updated.reqCluster;
+    if (!matchById && !matchByReqCluster) {
       result.push(line);
       continue;
     }
 
-    // Rebuild the row
+    // Rebuild the row — include ID and Modified By columns
     const layers = updated.architectureLayers.join(", ");
     const shared = updated.shared ? "Y" : "N";
     result.push(
-      `| ${updated.reqCluster} | ${updated.useCase} | ${updated.aiPattern} | ${updated.framework} | ${updated.keyComponents} | ${layers} | ${shared} | ${updated.rationale} |`
+      `| ${updated.id || ""} | ${updated.reqCluster} | ${updated.useCase} | ${updated.aiPattern} | ${updated.framework} | ${updated.keyComponents} | ${layers} | ${shared} | ${updated.rationale} | ${updated.modifiedBy || "Agent"} |`
     );
 
     // Add/replace SA-modified comment marker
@@ -71,17 +73,17 @@ export function serializeComponentMapping(data: ComponentMappingData): string {
   lines.push("## Requirements-to-Components Mapping");
   lines.push("");
   lines.push(
-    "| Req Cluster | Use Case | AI Pattern | Framework | Key Components | Architecture Layer | Shared? | Rationale |"
+    "| ID | Req Cluster | Use Case | AI Pattern | Framework | Key Components | Architecture Layer | Shared? | Rationale | Modified By |"
   );
   lines.push(
-    "|-------------|----------|-----------|-----------|---------------|-------------------|---------|-----------|"
+    "|----|-------------|----------|-----------|-----------|---------------|-------------------|---------|-----------|-------------|"
   );
 
   for (const m of data.mappings) {
     const layers = m.architectureLayers.join(", ");
     const shared = m.shared ? "Y" : "N";
     lines.push(
-      `| ${m.reqCluster} | ${m.useCase} | ${m.aiPattern} | ${m.framework} | ${m.keyComponents} | ${layers} | ${shared} | ${m.rationale} |`
+      `| ${m.id || ""} | ${m.reqCluster} | ${m.useCase} | ${m.aiPattern} | ${m.framework} | ${m.keyComponents} | ${layers} | ${shared} | ${m.rationale} | ${m.modifiedBy || "Agent"} |`
     );
   }
 
@@ -91,16 +93,16 @@ export function serializeComponentMapping(data: ComponentMappingData): string {
   lines.push("## Shared Component Identification");
   lines.push("");
   lines.push(
-    "| Component | Used By (Use Cases) | Discount Eligible | Est. Savings |"
+    "| ID | Component | Used By (Use Cases) | Discount Eligible | Est. Savings |"
   );
   lines.push(
-    "|-----------|--------------------|--------------------|-------------|"
+    "|----|-----------|--------------------|--------------------|-------------|"
   );
 
   for (const sc of data.sharedComponents) {
     const eligible = sc.discountEligible ? "Y" : "N";
     lines.push(
-      `| ${sc.component} | ${sc.usedBy} | ${eligible} | ${sc.estSavings} |`
+      `| ${sc.id || ""} | ${sc.component} | ${sc.usedBy} | ${eligible} | ${sc.estSavings} |`
     );
   }
 
@@ -109,11 +111,11 @@ export function serializeComponentMapping(data: ComponentMappingData): string {
   // Table 3: Technology Constraints Acknowledged
   lines.push("## Technology Constraints Acknowledged");
   lines.push("");
-  lines.push("| Constraint | Source | Impact on Selection |");
-  lines.push("|------------|--------|-------------------|");
+  lines.push("| ID | Constraint | Source | Impact on Selection |");
+  lines.push("|----|------------|--------|-------------------|");
 
   for (const tc of data.techConstraints) {
-    lines.push(`| ${tc.constraint} | ${tc.source} | ${tc.impact} |`);
+    lines.push(`| ${tc.id || ""} | ${tc.constraint} | ${tc.source} | ${tc.impact} |`);
   }
 
   lines.push("");

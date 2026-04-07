@@ -43,6 +43,8 @@ function toShortSwotId(swotId: string): string {
   return `${letter}${num}`;
 }
 
+// TODO: SWOT evidence and linkedRequirements not persisted in markdown format —
+// linkedRequirements are re-derived from description text on parse
 function swotLayerOrDimension(item: SWOTItem): string {
   if (item.quadrant === "strengths" || item.quadrant === "weaknesses") {
     return layerToMd(item.layer ?? "Application");
