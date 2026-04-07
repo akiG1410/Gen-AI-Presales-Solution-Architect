@@ -632,11 +632,12 @@ function parsePricingModels(lines: string[]): {
       }
     }
 
-    // Determine ID and shortName from header
+    // Determine ID and shortName from header — match on header start
+    // to avoid "T&M"/"Outcome" in "Hybrid: Fixed Discovery + T&M Delivery + Outcome Bonus"
     let matchedId = "PM-??";
     let matchedShort = section.header;
     for (const [key, val] of Object.entries(idMap)) {
-      if (section.header.includes(key)) {
+      if (section.header.startsWith(key)) {
         matchedId = val.id;
         matchedShort = val.shortName;
         break;

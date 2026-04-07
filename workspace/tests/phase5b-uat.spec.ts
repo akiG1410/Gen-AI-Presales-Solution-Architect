@@ -203,13 +203,13 @@ test.describe('Budget & Pricing — Pricing Models', () => {
     const cards = page.locator('[data-testid="pricing-cards"]');
     await expect(cards).toBeVisible({ timeout: 5000 });
 
-    for (const model of ['t&m', 'fixed', 'outcome', 'hybrid']) {
+    for (const model of ['t-m', 'fixed', 'outcome', 'hybrid']) {
       await expect(page.locator(`[data-testid="pricing-card-${model}"]`)).toBeVisible();
     }
   });
 
   test('P5B-12 – Each pricing card shows a total price', async ({ page }) => {
-    for (const model of ['t&m', 'fixed', 'outcome', 'hybrid']) {
+    for (const model of ['t-m', 'fixed', 'outcome', 'hybrid']) {
       const card = page.locator(`[data-testid="pricing-card-${model}"]`);
       const total = card.locator('[data-testid="pricing-card-total"]');
       await expect(total).toBeVisible();
@@ -222,11 +222,11 @@ test.describe('Budget & Pricing — Pricing Models', () => {
     test.setTimeout(20000);
 
     // Click select on T&M
-    await page.locator('[data-testid="select-t&m-btn"]').click();
+    await page.locator('[data-testid="select-t-m-btn"]').click();
     await page.waitForTimeout(1500);
 
     // T&M card should show selected badge
-    const tmCard = page.locator('[data-testid="pricing-card-t&m"]');
+    const tmCard = page.locator('[data-testid="pricing-card-t-m"]');
     await expect(tmCard.locator('[data-testid="selected-badge"]')).toBeVisible({ timeout: 5000 });
 
     // CLEANUP: Restore Hybrid as selected
@@ -245,7 +245,7 @@ test.describe('Budget & Pricing — Pricing Models', () => {
     await expect(page.locator('[data-testid="pricing-card-fixed"]').locator('[data-testid="selected-badge"]')).toBeVisible({ timeout: 5000 });
 
     // Others should NOT have selected badge
-    for (const model of ['t&m', 'outcome', 'hybrid']) {
+    for (const model of ['t-m', 'outcome', 'hybrid']) {
       await expect(page.locator(`[data-testid="pricing-card-${model}"]`).locator('[data-testid="selected-badge"]')).not.toBeVisible();
     }
 
@@ -258,7 +258,7 @@ test.describe('Budget & Pricing — Pricing Models', () => {
     const table = page.locator('[data-testid="pricing-comparison"]');
     await expect(table).toBeVisible({ timeout: 5000 });
 
-    for (const model of ['t&m', 'fixed', 'outcome', 'hybrid']) {
+    for (const model of ['t-m', 'fixed', 'outcome', 'hybrid']) {
       await expect(page.locator(`[data-testid="comparison-row-${model}"]`)).toBeVisible();
     }
   });
@@ -278,7 +278,7 @@ test.describe('Budget & Pricing — Pricing Models', () => {
     await expect(toastEl.first()).toBeVisible({ timeout: 5000 });
 
     // Cards should still show prices after recalculation
-    for (const model of ['t&m', 'fixed', 'outcome', 'hybrid']) {
+    for (const model of ['t-m', 'fixed', 'outcome', 'hybrid']) {
       const total = page.locator(`[data-testid="pricing-card-${model}"]`).locator('[data-testid="pricing-card-total"]');
       await expect(total).toContainText('$');
     }

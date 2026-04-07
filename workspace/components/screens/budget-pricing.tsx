@@ -516,9 +516,12 @@ export function BudgetPricing({ onSave, onPendingChange }: BudgetPricingProps) {
                     {data.pricingModels.map((model) => {
                       const isSelected =
                         data.selectedPricingModel === model.model;
+                      const tpKeys = [
+                        "Total Price", "Total Price Range", "Estimated Total",
+                        "Total Fixed Price", "Base Fee", "Total Estimated Range",
+                      ];
                       const totalPrice =
-                        model.fields["Total Price"] ||
-                        model.fields["Total Price Range"] ||
+                        tpKeys.reduce<string | undefined>((f, k) => f || model.fields[k], undefined) ||
                         "—";
                       const payment = model.fields["Payment"] || "—";
                       const risk = model.fields["Risk Allocation"] || "—";
@@ -526,7 +529,7 @@ export function BudgetPricing({ onSave, onPendingChange }: BudgetPricingProps) {
                         <TableRow
                           key={model.id}
                           className={cn(isSelected && "bg-blue-50/50")}
-                          data-testid={`comparison-row-${model.shortName.toLowerCase().replace(/\s+/g, "-")}`}
+                          data-testid={`comparison-row-${model.shortName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
                         >
                           <TableCell className="text-xs font-medium">
                             {model.shortName}
@@ -593,10 +596,13 @@ function PricingCard({
   isSelecting: boolean;
   onSelect: () => void;
 }) {
-  // Extract total price for display
+  // Extract total price for display — match common field name variants
+  const totalPriceKeys = [
+    "Total Price", "Total Price Range", "Estimated Total",
+    "Total Fixed Price", "Base Fee", "Total Estimated Range",
+  ];
   const totalPrice =
-    model.fields["Total Price"] ||
-    model.fields["Total Price Range"] ||
+    totalPriceKeys.reduce<string | undefined>((found, key) => found || model.fields[key], undefined) ||
     "—";
 
   // Key fields to display (skip Model, Total PD, Blended Rate, and total price since shown separately)
@@ -604,8 +610,7 @@ function PricingCard({
     "Model",
     "Total PD",
     "Blended Rate",
-    "Total Price",
-    "Total Price Range",
+    ...totalPriceKeys,
   ]);
   const displayFields = Object.entries(model.fields).filter(
     ([k]) => !skipKeys.has(k)
@@ -619,7 +624,7 @@ function PricingCard({
           ? "border-2 border-blue-600 bg-blue-50/30"
           : "hover:border-muted-foreground/30"
       )}
-      data-testid={`pricing-card-${model.shortName.toLowerCase().replace(/\s+/g, "-")}`}
+      data-testid={`pricing-card-${model.shortName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
@@ -672,7 +677,7 @@ function PricingCard({
           className="w-full"
           disabled={isSelecting}
           onClick={onSelect}
-          data-testid={`select-${model.shortName.toLowerCase().replace(/\s+/g, "-")}-btn`}
+          data-testid={`select-${model.shortName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-btn`}
         >
           {isSelecting ? "Selecting…" : "Select Model"}
         </Button>

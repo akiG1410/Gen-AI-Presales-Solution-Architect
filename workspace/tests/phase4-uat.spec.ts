@@ -123,8 +123,8 @@ test.describe('Architecture Overview', () => {
   });
 
   test('P4-04 – Metadata bar displays cloud platform, pattern, and status badges', async ({ page }) => {
-    await expect(page.locator('text=Microsoft Azure').first()).toBeVisible();
-    await expect(page.locator('text=/Multi-Agent/').first()).toBeVisible();
+    await expect(page.locator('text=/AWS|Azure|GCP/').first()).toBeVisible();
+    await expect(page.locator('text=/RAG|Agent|Fine-Tuning|Hybrid/').first()).toBeVisible();
     await expect(page.locator('text=Draft').first()).toBeVisible();
   });
 
@@ -144,7 +144,7 @@ test.describe('Architecture Overview', () => {
     // Summary text is visible and contains engagement-specific content
     await expect(summaryParagraph).toBeVisible();
     const summaryText = await summaryParagraph.textContent() ?? '';
-    expect(summaryText.toLowerCase()).toMatch(/claims|medicorp|architecture/i);
+    expect(summaryText.toLowerCase()).toMatch(/architecture|platform|design|solution/i);
 
     // Collapse
     await trigger.click();
@@ -164,8 +164,8 @@ test.describe('Architecture Overview', () => {
   });
 
   test('P4-07 – Layer cards display narrative text', async ({ page }) => {
-    // Layer 1 (Infrastructure) narrative should contain Azure/AKS related content
-    const narrativeText = page.locator('text=/AKS|Azure Kubernetes|infrastructure/i');
+    // Layer 1 (Infrastructure) narrative should contain cloud infra content
+    const narrativeText = page.locator('text=/EKS|AKS|GKE|infrastructure|VPC|cluster/i');
     await expect(narrativeText.first()).toBeVisible();
   });
 

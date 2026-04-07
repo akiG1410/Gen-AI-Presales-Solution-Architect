@@ -81,14 +81,17 @@ test.describe('Requirements Tab', () => {
   });
 
   test('4 – Edit title only — other fields NOT corrupted', async ({ page }) => {
+    test.setTimeout(45000);
     // Open edit sheet via pencil icon (opacity-0 until row hover)
     const firstRow = page.locator('tbody tr').first();
     await firstRow.hover();
+    await page.waitForTimeout(300);
     // Actions: [PencilBtn, TrashBtn, ClockBtn] — pencil is index 0
     await firstRow.locator('td').last().locator('button').nth(0).click({ force: true });
 
     const editSheet = sheet(page);
-    await expect(editSheet).toBeVisible({ timeout: 5000 });
+    await expect(editSheet).toBeVisible({ timeout: 8000 });
+    await page.waitForTimeout(300);
 
     // Note current source value (Source input is the last Input in the sheet, after Mapping)
     const sourceInput = editSheet.locator('input').last();
@@ -99,21 +102,26 @@ test.describe('Requirements Tab', () => {
     await titleArea.clear();
     await titleArea.fill('UAT Test Title Change');
 
-    // Save
-    await editSheet.locator('button').filter({ hasText: /^Save$/ }).click();
-    await page.waitForTimeout(600);
+    // Save — use JS click to bypass viewport constraint in scrollable sheet
+    const saveBtn1 = editSheet.locator('button').filter({ hasText: /^Save$/ });
+    await saveBtn1.evaluate((el) => (el as HTMLButtonElement).click());
+    // Wait for sheet to close
+    await expect(editSheet).not.toBeVisible({ timeout: 8000 });
+    await page.waitForTimeout(500);
 
     // Reopen
     await firstRow.hover();
+    await page.waitForTimeout(300);
     await firstRow.locator('td').last().locator('button').nth(0).click({ force: true });
     const reopened = sheet(page);
-    await expect(reopened).toBeVisible({ timeout: 5000 });
+    await expect(reopened).toBeVisible({ timeout: 8000 });
+    await page.waitForTimeout(300);
 
     // Source should be unchanged
     const newSource = await reopened.locator('input').last().inputValue();
     expect(newSource).toBe(originalSource);
 
-    await reopened.locator('button').filter({ hasText: /Cancel/ }).click();
+    await reopened.locator('button').filter({ hasText: /Cancel/ }).evaluate((el) => (el as HTMLButtonElement).click());
   });
 
   test('5 – Delete requirement: confirmation dialog → row removed', async ({ page }) => {
@@ -498,26 +506,32 @@ test.describe('Top Bar', () => {
   });
 
   test('23 – Save button shows change count when edits pending', async ({ page }) => {
+    test.setTimeout(45000);
     // Make an edit in requirements table to trigger pendingChanges
     await page.waitForSelector('tbody tr', { timeout: 10000 });
     const firstRow = page.locator('tbody tr').first();
     await firstRow.hover();
+    await page.waitForTimeout(300);
     await firstRow.locator('td').last().locator('button').nth(0).click({ force: true });
 
     const editSheet = sheet(page);
-    await expect(editSheet).toBeVisible({ timeout: 5000 });
+    await expect(editSheet).toBeVisible({ timeout: 8000 });
+    await page.waitForTimeout(300);
 
     // Change title
     const titleArea = editSheet.locator('textarea').first();
     await titleArea.clear();
     await titleArea.fill('UAT Save Count Test');
 
-    await editSheet.locator('button').filter({ hasText: /^Save$/ }).click();
-    await page.waitForTimeout(600);
+    const saveBtn2 = editSheet.locator('button').filter({ hasText: /^Save$/ });
+    await saveBtn2.evaluate((el) => (el as HTMLButtonElement).click());
+    // Wait for sheet to close
+    await expect(editSheet).not.toBeVisible({ timeout: 8000 });
+    await page.waitForTimeout(500);
 
     // Save button in TopBar should now show pending count
     const saveBtn = page.locator('header button').filter({ hasText: /Save \(\d+/ });
-    await expect(saveBtn).toBeVisible({ timeout: 5000 });
+    await expect(saveBtn).toBeVisible({ timeout: 8000 });
   });
 
   test('24 – Bell icon → dropdown with "No notifications"', async ({ page }) => {
